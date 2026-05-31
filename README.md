@@ -82,10 +82,23 @@ streamlit run app/app.py
 ## 当前进度
 
 - [x] 工程地基：配置、数据库连接层（MySQL/SQLite）、依赖
-- [x] Editorial 前端外壳：总览 + 三场景页 + 系统页（已通过渲染验证）
-- [ ] 三场景建模脚本（多算法对比 + 择优）—— **待真实数据上传后按真实列名实现**
-- [ ] 推理 / 入库 / 查询表单 —— 同上
-- [ ] `db/schema.sql` 真实列 DDL —— 同上
+- [x] Editorial 前端外壳：总览 + 三场景页 + 系统页
+- [x] **场景1 学生群体划分**：KMeans/层次/GMM 三算法对比 → 择优 **K-Means**（Silhouette 0.436 最高）；
+      4 群体（全面优秀/理科优势/文科优势/待提升）；录入·分群·入库·查询全流程已通；附件1/2 真实数据
+- [x] **场景2 房屋价格预测**：线性/Ridge/随机森林/GBDT/SVR 五算法 5 折 CV → 择优 **随机森林**
+      （定型 R²=0.713, RMSE=7.25, MAE=4.72）；录入·预测·入库·查询全流程已通；附件3/4 真实数据
+- [x] `db/schema.sql`：students / houses 两表 DDL（cancer 表占位，待数据）
+- [ ] **场景3 癌症复发研判**：待附件5/6（TXT）上传后，按真实列名实现（逻辑回归/SVM/随机森林/GBDT）
+
+### 离线训练（复现模型产物）
+
+```bash
+python models/train_students.py   # 场景1：聚类对比 + 择优 + 出图
+python models/train_house.py      # 场景2：回归对比 + 调参 + 出图
+```
+
+产物写入 `artifacts/<scene>/`：`model.joblib`（模型）、`metrics.json`（指标/理由）、`*.png`（图表）。
+前端启动时若缺少产物会自动触发一次离线训练作为兜底。
 
 ## 兼容性说明（Python 3.7）
 

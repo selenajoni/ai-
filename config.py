@@ -93,8 +93,10 @@ SCENES = {
         "algos": "K-Means · 层次聚类 · 高斯混合 (GMM)",
         "n_groups": 4,
         "table": "students",
-        "train_file": "attachment1_students_train.csv",  # 附件1
-        "new_file": "attachment2_students_new.csv",       # 附件2
+        "train_file": "Score_train.csv",   # 附件1：训练（无 ID）
+        "new_file": "Score.csv",           # 附件2：待分群（含 sno）
+        "feature_cols": ["Chinese", "Math"],
+        "id_col": "sno",
     },
     "house": {
         "no": "02",
@@ -104,8 +106,18 @@ SCENES = {
         "task": "≥ 3 种算法，择优定型并说明理由。",
         "algos": "线性/Ridge · 随机森林 · 梯度提升 (GBDT) · SVR",
         "table": "houses",
-        "train_file": "attachment3_house_train.csv",      # 附件3
-        "new_file": "attachment4_house_new.csv",          # 附件4
+        "train_file": "House_Training.csv",  # 附件3：训练（含 X1、Y）
+        "new_file": "House.csv",             # 附件4：待预测（含 house_id，无 X1、Y）
+        # 仅用预测集也具备的特征（剔除 X1 交易日期）
+        "feature_cols": [
+            "X2 house age",
+            "X3 distance to the nearest MRT station",
+            "X4 number of convenience stores",
+            "X5 latitude",
+            "X6 longitude",
+        ],
+        "target_col": "Y house price of unit area",
+        "id_col": "house_id",
     },
     "cancer": {
         "no": "03",
@@ -115,8 +127,8 @@ SCENES = {
         "task": "≥ 3 种算法，择优定型并说明理由。",
         "algos": "逻辑回归 · SVM · 随机森林 · 梯度提升 (GBDT)",
         "table": "cancer_cases",
-        "train_file": "attachment5_cancer_train.csv",     # 附件5
-        "new_file": "attachment6_cancer_new.csv",         # 附件6
+        "train_file": "Cancer_train.txt",     # 附件5（TXT，待上传）
+        "new_file": "Cancer.txt",             # 附件6（TXT，待上传）
     },
 }
 
