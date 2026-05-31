@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 本地兜底数据库（运行时生成，不入库）
+*.db
+*.sqlite
+*.sqlite3
+
+# 系统/编辑器
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Streamlit
+.streamlit/secrets.toml
+
+# 说明：data/ 下的附件 CSV 与 artifacts/ 下的训练产物（模型/指标/图表）
+# 一并纳入版本库，保证 clone 后即可直接运行与查看，故不在此忽略。

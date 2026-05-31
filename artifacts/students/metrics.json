@@ -1,0 +1,86 @@
+{
+  "scene": "students",
+  "title": "学生群体划分",
+  "k": 4,
+  "comparison": {
+    "K-Means": {
+      "silhouette": 0.43594414332093334,
+      "calinski_harabasz": 104.15823009048529,
+      "davies_bouldin": 0.7179149707894255
+    },
+    "层次聚类": {
+      "silhouette": 0.42281780087126786,
+      "calinski_harabasz": 95.96069910145468,
+      "davies_bouldin": 0.7453067183502728
+    },
+    "高斯混合(GMM)": {
+      "silhouette": 0.41373337152350426,
+      "calinski_harabasz": 92.27562520272889,
+      "davies_bouldin": 0.7691511187125268
+    }
+  },
+  "selected": "K-Means",
+  "k_scan": {
+    "2": 0.3864495529880853,
+    "3": 0.4239716919723114,
+    "4": 0.43594414332093334,
+    "5": 0.4076652223008424,
+    "6": 0.40919021556305024
+  },
+  "reason": "固定簇数 k=4（题目要求 4 个群体），其轮廓系数在 k=2..6 中亦最高；三种算法中 K-Means 的 Silhouette 最高、Davies-Bouldin 最低，簇结构最清晰且可稳定对新样本归类，故选为最优模型。",
+  "profiles": {
+    "0": {
+      "label": "理科优势型",
+      "desc": "数学突出、语文相对薄弱",
+      "count": 28,
+      "mean": {
+        "Chinese": 63.2,
+        "Math": 89.6
+      },
+      "centroid": {
+        "Chinese": 63.2,
+        "Math": 89.6
+      }
+    },
+    "1": {
+      "label": "全面优秀型",
+      "desc": "语文、数学双高，整体拔尖",
+      "count": 29,
+      "mean": {
+        "Chinese": 89.3,
+        "Math": 86.9
+      },
+      "centroid": {
+        "Chinese": 89.3,
+        "Math": 86.9
+      }
+    },
+    "2": {
+      "label": "待提升型",
+      "desc": "两科均偏低，提升空间大",
+      "count": 26,
+      "mean": {
+        "Chinese": 71.8,
+        "Math": 67.4
+      },
+      "centroid": {
+        "Chinese": 71.8,
+        "Math": 67.4
+      }
+    },
+    "3": {
+      "label": "文科优势型",
+      "desc": "语文突出、数学相对薄弱",
+      "count": 17,
+      "mean": {
+        "Chinese": 92.2,
+        "Math": 63.5
+      },
+      "centroid": {
+        "Chinese": 92.2,
+        "Math": 63.5
+      }
+    }
+  },
+  "n_train": 100
+}

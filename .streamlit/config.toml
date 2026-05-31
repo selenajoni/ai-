@@ -1,0 +1,17 @@
+# Streamlit 基础主题 —— 与 app/theme.py 的自定义 CSS 配合
+# 走杂志极简 Editorial 风：米白纸面 + 墨黑正文 + 砖红强调
+
+[theme]
+base = "light"
+primaryColor = "#C0392B"            # 砖红强调
+backgroundColor = "#FAF8F3"         # 米白纸面
+secondaryBackgroundColor = "#F3EFE6" # 侧栏 / 次级面
+textColor = "#1A1A1A"               # 墨黑正文
+font = "serif"
+
+[server]
+headless = true
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
