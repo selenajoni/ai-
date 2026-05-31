@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 本地兜底数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 训练产物（模型/图表/指标）默认本地保留，不入库
+artifacts/**/*.joblib
+artifacts/**/*.pkl
+artifacts/**/*.png
+artifacts/**/*.json
+!artifacts/**/.gitkeep
+
+# 用户上传的原始数据（如不希望真实数据进仓库，保留此规则）
+# 若希望把附件 CSV 一并提交，注释掉下面两行即可
+data/*.csv
+data/*.xlsx
+!data/.gitkeep
+
+# 系统/编辑器
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Streamlit
+.streamlit/secrets.toml
