@@ -87,14 +87,19 @@ streamlit run app/app.py
       4 群体（全面优秀/理科优势/文科优势/待提升）；录入·分群·入库·查询全流程已通；附件1/2 真实数据
 - [x] **场景2 房屋价格预测**：线性/Ridge/随机森林/GBDT/SVR 五算法 5 折 CV → 择优 **随机森林**
       （定型 R²=0.713, RMSE=7.25, MAE=4.72）；录入·预测·入库·查询全流程已通；附件3/4 真实数据
-- [x] `db/schema.sql`：students / houses 两表 DDL（cancer 表占位，待数据）
-- [ ] **场景3 癌症复发研判**：待附件5/6（TXT）上传后，按真实列名实现（逻辑回归/SVM/随机森林/GBDT）
+- [x] **场景3 癌症复发研判**：逻辑回归/SVM/随机森林/GBDT 四算法分层 5 折 CV（准确率/精确率/召回/F1/AUC）
+      → 以 AUC 择优 **随机森林**（定型 AUC=0.933, F1=0.817, 召回=0.789）；类别特征独热编码；
+      录入·研判·入库·查询全流程已通；附件5/6 真实数据
+- [x] `db/schema.sql`：students / houses / cancer_cases 三表 DDL
+
+> ✅ **三大场景全部完成**，均通过真实 UI 端到端验证（录入 → 自动判别 → 入库 → 查询 → 导出）。
 
 ### 离线训练（复现模型产物）
 
 ```bash
 python models/train_students.py   # 场景1：聚类对比 + 择优 + 出图
 python models/train_house.py      # 场景2：回归对比 + 调参 + 出图
+python models/train_cancer.py     # 场景3：分类对比 + 调参 + 出图(ROC/混淆矩阵)
 ```
 
 产物写入 `artifacts/<scene>/`：`model.joblib`（模型）、`metrics.json`（指标/理由）、`*.png`（图表）。

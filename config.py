@@ -127,9 +127,25 @@ SCENES = {
         "task": "≥ 3 种算法，择优定型并说明理由。",
         "algos": "逻辑回归 · SVM · 随机森林 · 梯度提升 (GBDT)",
         "table": "cancer_cases",
-        "train_file": "Cancer_train.txt",     # 附件5（TXT，待上传）
-        "new_file": "Cancer.txt",             # 附件6（TXT，待上传）
+        "train_file": "breastcancertrain.txt",  # 附件5：训练（含 Class）
+        "new_file": "Cancer.txt",               # 附件6：待研判（含 pno，无 Class）
+        "feature_cols": [
+            "age", "menopause", "tumor-size", "inv-nodes", "node-caps",
+            "deg-malig", "breast", "breast-quad", "irradiat",
+        ],
+        "num_cols": ["deg-malig"],              # 数值（恶性程度 1/2/3）
+        # 其余特征为类别型，做独热编码
+        "target_col": "Class",
+        "pos_label": "recurrence-events",       # 正类=复发
+        "id_col": "pno",
     },
+}
+
+# 癌症场景：数据特征列 → 数据库列名（去连字符）
+CANCER_DB_COLS = {
+    "age": "age", "menopause": "menopause", "tumor-size": "tumor_size",
+    "inv-nodes": "inv_nodes", "node-caps": "node_caps", "deg-malig": "deg_malig",
+    "breast": "breast", "breast-quad": "breast_quad", "irradiat": "irradiat",
 }
 
 

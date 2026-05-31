@@ -40,13 +40,24 @@ CREATE TABLE IF NOT EXISTS `houses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='房屋价格预测结果';
 
 -- ---------------------------------------------------------------------
--- 场景3：癌症复发研判（分类结果）—— 真实列名待附件5/6(TXT)上传后补全
--- 占位示意（实际字段以真实体检指标为准）：
--- CREATE TABLE IF NOT EXISTS `cancer_cases` (
---   `case_id`        VARCHAR(32) NOT NULL COMMENT '病例编号(主键)',
---   ...（体检指标列）...
---   `recurrence`     TINYINT     NULL     COMMENT '复发研判 0=否 1=是',
---   `recur_proba`    DOUBLE      NULL     COMMENT '复发概率',
---   `created_at`     TIMESTAMP   NULL     DEFAULT CURRENT_TIMESTAMP,
---   PRIMARY KEY (`case_id`)
--- ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='癌症复发研判结果';
+-- 场景3：癌症复发研判（分类结果）
+--   pno=病例编号(主键)  9 项体检指标  recurrence=复发研判(0/1)  recur_proba=复发概率
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `cancer_cases` (
+  `pno`              INT         NOT NULL COMMENT '病例编号(主键)',
+  `age`              VARCHAR(16) NULL     COMMENT '年龄段',
+  `menopause`        VARCHAR(16) NULL     COMMENT '绝经情况',
+  `tumor_size`       VARCHAR(16) NULL     COMMENT '肿瘤大小(mm 区间)',
+  `inv_nodes`        VARCHAR(16) NULL     COMMENT '受累淋巴结数(区间)',
+  `node_caps`        VARCHAR(8)  NULL     COMMENT '淋巴结包膜 yes/no',
+  `deg_malig`        VARCHAR(8)  NULL     COMMENT '恶性程度 1/2/3',
+  `breast`           VARCHAR(8)  NULL     COMMENT '患侧 left/right',
+  `breast_quad`      VARCHAR(16) NULL     COMMENT '病灶象限',
+  `irradiat`         VARCHAR(8)  NULL     COMMENT '是否放疗 yes/no',
+  `recurrence`       TINYINT     NULL     COMMENT '复发研判 0=无复发 1=复发',
+  `recurrence_label` VARCHAR(16) NULL     COMMENT '研判标签(复发/无复发)',
+  `recur_proba`      DOUBLE      NULL     COMMENT '复发概率',
+  `created_at`       TIMESTAMP   NULL     DEFAULT CURRENT_TIMESTAMP COMMENT '写入时间',
+  PRIMARY KEY (`pno`),
+  KEY `idx_cancer_recur` (`recurrence`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='癌症复发研判结果';

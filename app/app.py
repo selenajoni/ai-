@@ -34,6 +34,7 @@ except ModuleNotFoundError:
 import db               # noqa: E402
 from pipeline import students as stu_pipe  # noqa: E402
 from pipeline import house as house_pipe   # noqa: E402
+from pipeline import cancer as cancer_pipe  # noqa: E402
 
 
 st.set_page_config(
@@ -171,7 +172,7 @@ def page_overview():
 
     theme.stats([
         ("3", "应用场景 / Scenes", "聚类·回归·分类"),
-        ("10", "AI 算法 / Models", "3 + 5 + N"),
+        ("12", "AI 算法 / Models", "3 + 5 + 4"),
         ("4", "学生群体 / Groups", "Scene 01"),
         ("MySQL", "数据存储 / DB", "SQLite 兜底"),
     ])
@@ -479,32 +480,141 @@ def page_house():
 
 
 # ======================================================================
-# 叁 · 癌症复发研判（等待 TXT 数据上传）
+# 叁 · 癌症复发研判（二分类，已接入真实数据）
 # ======================================================================
 def page_cancer():
-    sc = config.SCENES["cancer"]
     scene_header("cancer")
-    theme.kicker("用户动线 · Workflow")
-    steps = [("01", "批量/单条录入", "上传体检数据"),
-             ("02", "自动预处理", "缺失填充·标准化·编码"),
-             ("03", "模型研判", "二分类·复发概率"),
-             ("04", "写入数据库", "诊断结果落库"),
-             ("05", "按编号/全量查询", "可追溯·可导出")]
-    cells = []
-    for no, t, d in steps:
-        cells.append(
-            '<div style="flex:1;min-width:150px;border-top:2px solid #1A1A1A;padding:10px 12px;">'
-            '<div style="font-family:var(--serif-en);color:#C0392B;font-weight:700;">{no}</div>'
-            '<div style="font-family:var(--serif-zh);font-weight:700;margin:2px 0;">{t}</div>'
-            '<div style="font-size:.8rem;color:#55524C;">{d}</div></div>'.format(no=no, t=t, d=d))
-    st.markdown('<div style="display:flex;gap:14px;flex-wrap:wrap;">{}</div>'.format("".join(cells)),
-                unsafe_allow_html=True)
-    theme.rule()
-    theme.card("数据待接入（TXT）",
-               "本场景待你上传附件5（训练）与附件6（待研判）的 TXT 文件后开发。"
-               "届时将用逻辑回归 / SVM / 随机森林 / 梯度提升等 ≥3 种算法对比，"
-               "以准确率 / 召回 / F1 / AUC 择优定型，并补齐录入·研判·入库·查询全流程。",
-               accent=True)
+    try:
+        info = cancer_pipe.model_info()
+    except Exception as e:
+        st.error("模型加载失败：%s" % e); return
+
+    sel = info.get("selected", "随机森林")
+    fin = info.get("final", {})
+    theme.stats([
+        (sel, "最优模型", "AUC-ROC 最高"),
+        ("%.3f" % fin.get("roc_auc", 0), "AUC ↑", ""),
+        ("%.3f" % fin.get("f1", 0), "F1 ↑", ""),
+        ("%.3f" % fin.get("recall", 0), "召回率 ↑", ""),
+    ])
+
+    tab_in, tab_q, tab_m = st.tabs(["⮕ 录入与研判", "⌕ 查询", "❖ 模型说明"])
+    FEAT = cancer_pipe.FEAT
+    lv = cancer_pipe.levels()
+
+    # ---------- 录入与研判 ----------
+    with tab_in:
+        theme.kicker("批量录入 · 自动研判入库")
+        st.write("上传含 **pno 及体检指标** 列的 CSV/TXT；或直接载入附件6（Cancer.txt）演示。")
+        c1, c2 = st.columns([3, 2])
+        with c1:
+            up = st.file_uploader("上传病例数据 CSV/TXT", type=["csv", "txt"], key="c_up")
+        with c2:
+            use_demo = st.button("载入附件6（Cancer.txt）", key="c_demo")
+
+        df_in = resolve_input("c_df", up, use_demo,
+                              config.data_path(config.SCENES["cancer"]["new_file"]))
+        if df_in is not None:
+            st.caption("待研判数据预览（共 %d 行）" % len(df_in))
+            st.dataframe(df_in.head(12), use_container_width=True, hide_index=True)
+            if st.button("执行研判并写入数据库", type="primary", key="c_run"):
+                try:
+                    pred = cancer_pipe.predict(df_in)
+                    n = cancer_pipe.save_results(pred)
+                    st.success("已完成复发研判并入库 %d 条。" % n)
+                    show = [cancer_pipe.ID, "age", "tumor-size", "inv-nodes", "deg-malig",
+                            "recurrence_label", "recur_proba"]
+                    st.dataframe(pred[show], use_container_width=True, hide_index=True, height=320)
+                    a, b = st.columns(2)
+                    with a:
+                        st.caption("研判结果分布")
+                        st.bar_chart(pred["recurrence_label"].value_counts(),
+                                     height=240, color="#C0392B")
+                    with b:
+                        st.caption("各病例复发概率")
+                        st.bar_chart(pred.set_index(cancer_pipe.ID)["recur_proba"],
+                                     height=240, color="#1A1A1A")
+                    download_csv_button(pred[show], "cancer_diagnosed.csv", "导出研判结果 CSV")
+                except Exception as e:
+                    st.error("研判失败：%s" % e)
+
+        st.markdown('<div class="ed-hr"></div>', unsafe_allow_html=True)
+        theme.kicker("单条录入")
+        with st.form("c_single"):
+            pno = st.number_input("病例编号 pno", min_value=1, value=99001, step=1)
+            cols = st.columns(3)
+            vals = {}
+            for i, f in enumerate(FEAT):
+                opts = lv.get(f, [])
+                vals[f] = cols[i % 3].selectbox(f, opts, key="c_%s" % f) if opts \
+                    else cols[i % 3].text_input(f, key="c_%s" % f)
+            ok = st.form_submit_button("研判并入库", type="primary")
+        if ok:
+            row = {cancer_pipe.ID: int(pno)}
+            row.update(vals)
+            pred = cancer_pipe.predict(pd.DataFrame([row]))
+            cancer_pipe.save_results(pred)
+            r = pred.iloc[0]
+            accent = int(r["recurrence"]) == 1
+            theme.card("病例 %d → %s（复发概率 %.1f%%）" % (
+                int(pno), r["recurrence_label"], float(r["recur_proba"]) * 100),
+                "%s · 肿瘤 %s · 受累淋巴结 %s · 恶性度 %s（已写入数据库）" % (
+                    vals.get("age", ""), vals.get("tumor-size", ""),
+                    vals.get("inv-nodes", ""), vals.get("deg-malig", "")),
+                accent=accent)
+
+    # ---------- 查询 ----------
+    with tab_q:
+        total = len(cancer_pipe.query_all())
+        if total == 0:
+            st.info("数据库暂无病例记录，请先在「录入与研判」中执行一次研判入库。")
+        else:
+            theme.kicker("按病例编号查询")
+            qid = st.number_input("输入病例编号 pno", min_value=1, value=1009, step=1, key="c_qid")
+            if st.button("查询该病例", key="c_qbtn"):
+                d = cancer_pipe.query_by_pno(int(qid))
+                if len(d) == 0:
+                    st.warning("未找到病例编号 %d。" % int(qid))
+                else:
+                    r = d.iloc[0]
+                    theme.card("病例 %s → %s（复发概率 %.1f%%）" % (
+                        r["pno"], r["recurrence_label"], float(r["recur_proba"]) * 100),
+                        "年龄 %s · 绝经 %s · 肿瘤 %s · 受累淋巴结 %s · 淋巴结包膜 %s · "
+                        "恶性度 %s · 患侧 %s · 象限 %s · 放疗 %s" % (
+                            r["age"], r["menopause"], r["tumor_size"], r["inv_nodes"],
+                            r["node_caps"], r["deg_malig"], r["breast"],
+                            r["breast_quad"], r["irradiat"]),
+                        accent=int(r["recurrence"]) == 1)
+
+            st.markdown('<div class="ed-hr"></div>', unsafe_allow_html=True)
+            theme.kicker("全量查询")
+            dfall = cancer_pipe.query_all()
+            st.dataframe(dfall, use_container_width=True, hide_index=True, height=320)
+            download_csv_button(dfall, "cancer_all.csv", "导出全部 CSV")
+
+    # ---------- 模型说明 ----------
+    with tab_m:
+        theme.quote(info.get("reason", ""))
+        if info.get("tuned_params"):
+            st.caption("最优模型调参结果：%s" % info["tuned_params"])
+        comp = info.get("comparison", {})
+        if comp:
+            dfc = pd.DataFrame(comp).T
+            order = ["accuracy", "precision", "recall", "f1", "roc_auc"]
+            dfc = dfc[[c for c in order if c in dfc.columns]].rename(columns={
+                "accuracy": "准确率", "precision": "精确率", "recall": "召回率",
+                "f1": "F1", "roc_auc": "AUC"})
+            dfc.insert(0, "算法", dfc.index)
+            st.caption("4 种算法 5 折交叉验证对比")
+            st.dataframe(dfc.round(3), use_container_width=True, hide_index=True)
+        c1, c2 = st.columns(2)
+        with c1:
+            show_image_if_exists("cancer", "roc.png", "ROC 曲线（出折）")
+            show_image_if_exists("cancer", "confusion.png", "混淆矩阵（最优模型）")
+        with c2:
+            show_image_if_exists("cancer", "model_compare.png", "模型对比（AUC/F1/Acc）")
+            show_image_if_exists("cancer", "importance.png", "特征重要性")
+
     theme.footer(db.backend_label())
 
 
@@ -528,7 +638,7 @@ def page_system():
     rows = []
     counts = {"students": _safe_count(stu_pipe.query_all),
               "house": _safe_count(house_pipe.query_all),
-              "cancer": None}
+              "cancer": _safe_count(cancer_pipe.query_all)}
     for key in ("students", "house", "cancer"):
         tname = config.SCENES[key]["table"]
         exists = db.table_exists(tname)
